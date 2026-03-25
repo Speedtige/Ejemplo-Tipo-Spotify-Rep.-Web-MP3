@@ -1,0 +1,2411 @@
+<!--
+===========================================================
+Autor: Cristian M. Veliz Cano
+Proyecto: MusicFlow - Reproductor de Música Web
+Versión: Web v2.1
+Año: 2026
+
+Descripción:
+Reproductor de música moderno basado en tecnologías web
+que permite reproducir archivos de audio directamente
+desde el navegador sin necesidad de instalar software.
+
+Diseñado con una interfaz visual elegante inspirada en
+reproductores modernos y con animación de vinilo.
+
+🆕 Logros recientes (Actualización v2.1):
+
+✔ Integración de carga de audio desde URLs (modo WEB)
+✔ Soporte para reproducción de archivos remotos (Cloud / enlaces directos)
+✔ Sistema híbrido LOCAL + WEB en la misma playlist
+✔ Prevención de duplicados en canciones externas
+✔ Gestión dinámica entre canciones precargadas y agregadas por el usuario
+
+Funciones principales:
+
+✔ Reproducción de música directamente en el navegador
+✔ Carga de múltiples archivos de audio desde el equipo
+✔ Carga de canciones desde URLs externas (MP3 online)
+✔ Arrastrar y soltar canciones (Drag & Drop)
+✔ Lista de reproducción dinámica
+✔ Control completo de reproducción (Play / Pause / Next / Prev)
+✔ Modo aleatorio (Shuffle)
+✔ Modo repetición (Canción / Lista)
+✔ Barra de progreso interactiva
+✔ Control de volumen con iconos dinámicos
+✔ Animación de disco de vinilo mientras reproduce
+✔ Colores dinámicos por cada pista
+✔ Visualización de tiempo actual y duración total
+✔ Eliminación de canciones individuales
+✔ Limpieza completa de la playlist
+✔ Guardado de configuración en LocalStorage
+✔ Tema claro / oscuro
+✔ Soporte de atajos de teclado
+✔ Notificaciones tipo Toast
+✔ Soporte para Drag & Drop de archivos
+✔ Preparado para uso Offline con Service Worker
+
+Formatos de audio soportados (según navegador):
+
+✔ MP3
+✔ WAV
+✔ OGG
+✔ AAC
+✔ M4A
+✔ FLAC (dependiendo del navegador)
+
+Atajos de teclado:
+
+SPACE  → Play / Pause
+←      → Canción anterior
+→      → Canción siguiente
+↑      → Subir volumen
+↓      → Bajar volumen
+M      → Silenciar
+S      → Activar / Desactivar Shuffle
+R      → Cambiar modo repetición
+L      → Mostrar / Ocultar playlist
+
+Tecnologías utilizadas:
+
+HTML5
+CSS3
+JavaScript (ES6+)
+Web Audio / HTML5 Audio API
+LocalStorage
+Drag & Drop API
+Service Worker (opcional)
+
+Modo de ejecución:
+
+Aplicación completamente local que funciona en:
+
+✔ Google Chrome
+✔ Microsoft Edge
+✔ Mozilla Firefox
+✔ Navegadores modernos compatibles con HTML5
+
+Licencia:
+
+Uso educativo y personal.
+
+Desarrollado por:
+Cristian M. Veliz Cano
+
+👉 https://cloudinary.com
+👉 https://www.pcloud.com/
+
+Your site is live at https://speedtige.github.io/MusicFlow/
+===========================================================
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reproductor de Música Moderno</title>
+    <link rel="icon" type="favicon.ico" href="favicon.ico">    
+    <style>
+		/* ===== CSS Variables ===== */
+		:root {
+			--primary-color: #6366f1;
+		    --primary-dark: #4f46e5;
+		    --primary-light: #818cf8;
+		    --secondary-color: #ec4899;
+		    --background: #0f172a;
+		    --surface: #1e293b;
+		    --surface-light: #334155;
+		    --text-primary: #f1f5f9;
+		    --text-secondary: #94a3b8;
+		    --accent: #22d3ee;
+		    --success: #10b981;
+		    --warning: #f59e0b;
+		    --error: #ef4444;
+		    --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+		    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.2);
+		    --border-radius: 16px;
+		    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+		}
+
+		/* ===== Dark Theme ===== */
+		[data-theme="dark"] {
+		    --primary-color: #818cf8;
+		    --primary-dark: #6366f1;
+		    --primary-light: #a5b4fc;
+		    --background: #0f172a;
+		    --surface: #1e293b;
+		    --surface-light: #334155;
+		    --text-primary: #f1f5f9;
+		    --text-secondary: #94a3b8;
+		}
+
+		/* ===== Light Theme ===== */
+		[data-theme="light"] {
+		    --primary-color: #4f46e5;
+		    --primary-dark: #4338ca;
+		    --primary-light: #6366f1;
+		    --background: #f8fafc;
+		    --surface: #ffffff;
+		    --surface-light: #e2e8f0;
+		    --text-primary: #1e293b;
+		    --text-secondary: #64748b;
+		}
+
+		/* ===== Base Styles ===== */
+		* {
+		    margin: 0;
+		    padding: 0;
+		    box-sizing: border-box;
+		}
+
+		body {
+		    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+		    background: var(--background);
+		    color: var(--text-primary);
+		    min-height: 100vh;
+		    display: flex;
+		    align-items: center;
+		    justify-content: center;
+		    transition: var(--transition);
+		    overflow-x: hidden;
+		}
+
+		/* ===== Music Player Container ===== */
+		.music-player {
+		    width: 100%;
+		    max-width: 450px;
+		    background: var(--surface);
+		    border-radius: var(--border-radius);
+		    box-shadow: var(--shadow);
+		    overflow: hidden;
+		    position: relative;
+		    backdrop-filter: blur(10px);
+		    border: 1px solid var(--surface-light);
+		}
+
+		/* ===== Header ===== */
+		.player-header {
+		    display: flex;
+		    justify-content: space-between;
+		    align-items: center;
+		    padding: 1.5rem;
+		    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+		    position: relative;
+		    overflow: hidden;
+		}
+
+		.player-header::before {
+		    content: '';
+		    position: absolute;
+		    top: -50%;
+		    right: -50%;
+		    width: 200%;
+		    height: 200%;
+		    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+		    animation: rotate 20s linear infinite;
+		}
+
+		@keyframes rotate {
+		    0% { transform: rotate(0deg); }
+		    100% { transform: rotate(360deg); }
+		}
+
+		.logo {
+		    display: flex;
+		    align-items: center;
+		    gap: 0.75rem;
+		    z-index: 1;
+		    position: relative;
+		}
+
+		.logo i {
+		    font-size: 1.5rem;
+		    color: white;
+		}
+
+		.logo span {
+		    font-size: 1.25rem;
+		    font-weight: 700;
+		    color: white;
+		    letter-spacing: -0.5px;
+		}
+
+		.header-actions {
+		    display: flex;
+		    gap: 0.75rem;
+		    z-index: 1;
+		    position: relative;
+		}
+
+		.theme-toggle, .menu-toggle {
+		    background: rgba(255, 255, 255, 0.2);
+		    border: none;
+		    width: 40px;
+		    height: 40px;
+		    border-radius: 50%;
+		    display: flex;
+		    align-items: center;
+		    justify-content: center;
+		    cursor: pointer;
+		    color: white;
+		    transition: var(--transition);
+		    backdrop-filter: blur(10px);
+		}
+
+		.theme-toggle:hover, .menu-toggle:hover {
+		    background: rgba(255, 255, 255, 0.3);
+		    transform: scale(1.05);
+		}
+
+		/* ===== Main Content ===== */
+		.player-main {
+		    padding: 2rem 1.5rem;
+		}
+
+		/* ===== Album Section ===== */
+		.album-section {
+		    margin-bottom: 2rem;
+		}
+
+		.album-container {
+		    text-align: center;
+		}
+
+		.album-art {
+		    position: relative;
+		    width: 280px;
+		    height: 280px;
+		    margin: 0 auto 1.5rem;
+		    border-radius: 20px;
+		    overflow: hidden;
+		    background: linear-gradient(135deg, var(--surface-light), var(--surface));
+		    box-shadow: var(--shadow);
+		    display: flex;
+		    align-items: center;
+		    justify-content: center;
+		}
+
+		.vinyl-record {
+		    position: absolute;
+		    top: 0;
+		    left: 0;
+		    width: 100%;
+		    height: 100%;
+		    border-radius: 50%;
+		    background:
+		        radial-gradient(circle at center, #111 35%, #000 36%, #000 40%, #111 41%),
+		        repeating-radial-gradient(circle, #222 0px, #111 2px, #111 4px);
+		    opacity: 0;
+		    transition: opacity 0.3s;
+		    pointer-events: none;
+		    z-index: 2;
+		    animation: spin 3s linear infinite;
+		}
+
+		@keyframes spin {
+		    0% { transform: rotate(0deg); }
+		    100% { transform: rotate(360deg); }
+		}
+
+		.vinyl-record.playing {
+		    opacity: 0.9;
+		}
+
+		.vinyl-record:not(.playing) {
+		    opacity: 0;
+		}
+
+		@keyframes spin {
+		    0% { transform: rotate(0deg); }
+		    100% { transform: rotate(360deg); }
+		}
+
+		.vinyl-center {
+		    position: absolute;
+		    top: 50%;
+		    left: 50%;
+		    transform: translate(-50%, -50%);
+		    width: 80px;
+		    height: 80px;
+		    background: radial-gradient(circle, #ff6b6b, #c92a2a);
+		    border-radius: 50%;
+		    box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
+		}
+
+		.album-info {
+		    text-align: center;
+		}
+
+		.song-title {
+		    font-size: clamp(0.8rem, 1.5vw, 1rem);
+		    font-weight: 600;
+		    margin-bottom: 0.5rem;
+		    color: var(--text-primary);
+		    white-space: nowrap;
+		    overflow: hidden;
+		    text-overflow: ellipsis;
+		}
+
+		.artist-name {
+		    font-size: 0.5rem;
+		    color: var(--text-secondary);
+		    font-weight: 400;
+		}
+
+		/* ===== Progress Section ===== */
+		.progress-section {
+		    margin-bottom: 2rem;
+		}
+
+		.time-display {
+		    display: flex;
+		    justify-content: space-between;
+		    margin-bottom: 0.75rem;
+		    font-size: 0.875rem;
+		    color: var(--text-secondary);
+		    font-weight: 500;
+		}
+
+		.progress-bar {
+		    position: relative;
+		    height: 6px;
+		    background: var(--surface-light);
+		    border-radius: 3px;
+		    overflow: hidden;
+		}
+
+		.progress-slider {
+		    position: absolute;
+		    top: -7px;
+		    left: 0;
+		    width: 100%;
+		    height: 20px;
+		    background: transparent;
+		    border: none;
+		    outline: none;
+		    cursor: pointer;
+		    -webkit-appearance: none;
+		    appearance: none;
+		}
+
+		.progress-slider::-webkit-slider-thumb {
+		    -webkit-appearance: none;
+		    appearance: none;
+		    width: 16px;
+		    height: 16px;
+		    background: var(--primary-color);
+		    border-radius: 50%;
+		    cursor: pointer;
+		    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+		    transition: var(--transition);
+		}
+
+		.progress-slider::-webkit-slider-thumb:hover {
+		    transform: scale(1.2);
+		    box-shadow: 0 2px 12px rgba(99, 102, 241, 0.6);
+		}
+
+		.progress-slider::-moz-range-thumb {
+		    width: 16px;
+		    height: 16px;
+		    background: var(--primary-color);
+		    border-radius: 50%;
+		    cursor: pointer;
+		    border: none;
+		    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+		    transition: var(--transition);
+		}
+
+		.progress-track {
+		    height: 100%;
+		    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+		    border-radius: 3px;
+		    width: 0%;
+		    transition: width 0.1s linear;
+		    position: relative;
+		}
+
+		.progress-track::after {
+		    content: '';
+		    position: absolute;
+		    top: 0;
+		    right: 0;
+		    width: 12px;
+		    height: 12px;
+		    background: white;
+		    border-radius: 50%;
+		    transform: translate(50%, -25%);
+		    box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+		}
+
+		/* ===== Controls Section ===== */
+		.controls-section {
+		    margin-bottom: 2rem;
+		}
+
+		.control-buttons {
+		    display: flex;
+		    justify-content: center;
+		    align-items: center;
+		    gap: 1rem;
+		}
+
+		.control-btn {
+		    background: var(--surface-light);
+		    border: none;
+		    width: 50px;
+		    height: 50px;
+		    border-radius: 50%;
+		    display: flex;
+		    align-items: center;
+		    justify-content: center;
+		    cursor: pointer;
+		    color: var(--text-primary);
+		    transition: var(--transition);
+		    font-size: 1.125rem;
+		}
+
+		.control-btn:hover {
+		    background: var(--primary-color);
+		    color: white;
+		    transform: scale(1.05);
+		}
+
+		.control-btn.active {
+		    background: var(--primary-color);
+		    color: white;
+		}
+
+		.play-btn {
+		    width: 64px;
+		    height: 64px;
+		    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+		    color: white;
+		    font-size: 1.5rem;
+		    box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+		}
+
+		.play-btn:hover {
+		    transform: scale(1.1);
+		    box-shadow: 0 6px 30px rgba(99, 102, 241, 0.6);
+		}
+
+		/* ===== Volume Section ===== */
+		.volume-section {
+		    margin-bottom: 2rem;
+		}
+
+		.volume-control {
+		    display: flex;
+		    align-items: center;
+		    gap: 1rem;
+		    padding: 1rem;
+		    background: var(--surface-light);
+		    border-radius: 12px;
+		}
+
+		.volume-btn {
+		    background: transparent;
+		    border: none;
+		    color: var(--text-primary);
+		    cursor: pointer;
+		    font-size: 1.125rem;
+		    transition: var(--transition);
+		    padding: 0.5rem;
+		}
+
+		.volume-btn:hover {
+		    color: var(--primary-color);
+		    transform: scale(1.1);
+		}
+
+		.volume-slider {
+		    flex: 1;
+		    height: 6px;
+		    background: var(--surface);
+		    border-radius: 3px;
+		    outline: none;
+		    -webkit-appearance: none;
+		    appearance: none;
+		}
+
+		.volume-slider::-webkit-slider-thumb {
+		    -webkit-appearance: none;
+		    appearance: none;
+		    width: 16px;
+		    height: 16px;
+		    background: var(--primary-color);
+		    border-radius: 50%;
+		    cursor: pointer;
+		    transition: var(--transition);
+		}
+
+		.volume-slider::-webkit-slider-thumb:hover {
+		    transform: scale(1.2);
+		}
+
+		.volume-slider::-moz-range-thumb {
+		    width: 16px;
+		    height: 16px;
+		    background: var(--primary-color);
+		    border-radius: 50%;
+		    cursor: pointer;
+		    border: none;
+		    transition: var(--transition);
+		}
+
+		.volume-value {
+		    font-size: 0.875rem;
+		    color: var(--text-secondary);
+		    font-weight: 500;
+		    min-width: 40px;
+		    text-align: right;
+		}
+
+		/* ===== Playlist Section ===== */
+		.playlist-section {
+		    border-top: 1px solid var(--surface-light);
+		    padding: 1.5rem;
+		    max-height: 300px;
+		    overflow-y: auto;
+		}
+
+		.playlist-header {
+		    display: flex;
+		    justify-content: space-between;
+		    align-items: center;
+		    margin-bottom: 1rem;
+		}
+
+		.playlist-header h3 {
+		    font-size: 1.125rem;
+		    font-weight: 600;
+		    color: var(--text-primary);
+		}
+
+		.playlist-actions {
+		    display: flex;
+		    gap: 0.5rem;
+		}
+
+		.playlist-btn {
+		    background: var(--surface-light);
+		    border: none;
+		    width: 36px;
+		    height: 36px;
+		    border-radius: 8px;
+		    display: flex;
+		    align-items: center;
+		    justify-content: center;
+		    cursor: pointer;
+		    color: var(--text-secondary);
+		    transition: var(--transition);
+		    font-size: 0.875rem;
+		}
+
+		.playlist-btn:hover {
+		    background: var(--primary-color);
+		    color: white;
+		    transform: scale(1.05);
+		}
+
+		.playlist-container {
+		    display: flex;
+		    flex-direction: column;
+		    gap: 0.5rem;
+		}
+
+		.playlist-item {
+		    display: flex;
+		    align-items: center;
+		    padding: 0.75rem;
+		    background: var(--surface);
+		    border-radius: 8px;
+		    cursor: pointer;
+		    transition: var(--transition);
+		    border: 2px solid transparent;
+		}
+
+		.playlist-item:hover {
+		    background: var(--surface-light);
+		    transform: translateX(4px);
+		}
+
+		.playlist-item.active {
+		    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(236, 72, 153, 0.1));
+		    border-color: var(--primary-color);
+		}
+
+		.playlist-item-info {
+		    flex: 1;
+		    min-width: 0;
+		}
+
+		.playlist-item-title {
+		    font-size: 0.875rem;
+		    font-weight: 500;
+		    color: var(--text-primary);
+		    white-space: nowrap;
+		    overflow: hidden;
+		    text-overflow: ellipsis;
+		    margin-bottom: 0.25rem;
+		}
+
+		.playlist-item-artist {
+		    font-size: 0.75rem;
+		    color: var(--text-secondary);
+		    white-space: nowrap;
+		    overflow: hidden;
+		    text-overflow: ellipsis;
+		}
+
+		.playlist-item-duration {
+		    font-size: 0.75rem;
+		    color: var(--text-secondary);
+		    margin-left: 0.5rem;
+		}
+
+		.playlist-item-remove {
+		    background: transparent;
+		    border: none;
+		    color: var(--text-secondary);
+		    cursor: pointer;
+		    padding: 0.25rem;
+		    opacity: 0;
+		    transition: var(--transition);
+		}
+
+		.playlist-item:hover .playlist-item-remove {
+		    opacity: 1;
+		}
+
+		.playlist-item-remove:hover {
+		    color: var(--error);
+		}
+
+		/* ===== Toast Notification ===== */
+		.toast {
+		    position: fixed;
+		    bottom: 2rem;
+		    left: 50%;
+		    transform: translateX(-50%) translateY(100px);
+		    background: var(--surface);
+		    color: var(--text-primary);
+		    padding: 1rem 1.5rem;
+		    border-radius: 8px;
+		    box-shadow: var(--shadow);
+		    opacity: 0;
+		    transition: var(--transition);
+		    z-index: 1000;
+		    border: 1px solid var(--surface-light);
+		    backdrop-filter: blur(10px);
+		}
+
+		.toast.show {
+		    opacity: 1;
+		    transform: translateX(-50%) translateY(0);
+		}
+
+		/* ===== Scrollbar Styles ===== */
+		.playlist-section::-webkit-scrollbar {
+		    width: 6px;
+		}
+
+		.playlist-section::-webkit-scrollbar-track {
+		    background: var(--surface);
+		}
+
+		.playlist-section::-webkit-scrollbar-thumb {
+		    background: var(--surface-light);
+		    border-radius: 3px;
+		}
+
+		.playlist-section::-webkit-scrollbar-thumb:hover {
+		    background: var(--primary-color);
+		}
+
+		/* ===== Responsive Design ===== */
+
+		/* Extra small devices (200px and up) */
+		@media (max-width: 200px) {
+		    .music-player {
+		        max-width: 100%;
+		        border-radius: 0;
+		    }
+		    
+		    .album-art {
+		        width: 150px;
+		        height: 150px;
+		    }
+		    
+		    .song-title {
+		        font-size: 1rem;
+		    }
+		    
+		    .control-btn {
+		        width: 40px;
+		        height: 40px;
+		        font-size: 0.875rem;
+		    }
+		    
+		    .play-btn {
+		        width: 50px;
+		        height: 50px;
+		        font-size: 1.125rem;
+		    }
+		}
+
+		/* Small devices (320px and up) */
+		@media (min-width: 320px) {
+		    .album-art {
+		        width: 200px;
+		        height: 200px;
+		    }
+		}
+
+		/* Medium devices (480px and up) */
+		@media (min-width: 480px) {
+		    .music-player {
+		        max-width: 480px;
+		    }
+		    
+		    .album-art {
+		        width: 300px;
+		        height: 300px;
+		    }
+		}
+
+		/* Large devices (768px and up) */
+		@media (min-width: 768px) {
+		    .music-player {
+		        max-width: 500px;
+		    }
+		    
+		    .player-main {
+		        padding: 2.5rem 2rem;
+		    }
+		    
+		    .album-art {
+		        width: 320px;
+		        height: 320px;
+		    }
+		}
+
+		/* Extra large devices (1024px and up) */
+		@media (min-width: 1024px) {
+		    .music-player {
+		        max-width: 550px;
+		        margin: 2rem;
+		    }
+		    
+		    body {
+		        padding: 2rem;
+		    }
+		}
+
+		/* iPhone specific adjustments */
+		@media screen and (max-width: 390px) and (min-height: 844px) {
+		    .music-player {
+		        height: 100vh;
+		        max-height: 844px;
+		        border-radius: 0;
+		        display: flex;
+		        flex-direction: column;
+		    }
+		    
+		    .playlist-section {
+		        flex: 1;
+		        max-height: none;
+		    }
+		}
+
+		/* Landscape mode adjustments */
+		@media screen and (orientation: landscape) and (max-height: 500px) {
+		    .music-player {
+		        flex-direction: row;
+		        max-width: 100%;
+		        height: 100vh;
+		        border-radius: 0;
+		        display: flex;
+		        flex-direction: row;
+		    }
+		    
+		    .player-header {
+		        flex-direction: column;
+		        padding: 1rem;
+		        width: 300px;
+		        height: 100%;
+		        justify-content: center;
+		    }
+		    
+		    .player-main {
+		        flex: 1;
+		        padding: 1rem;
+		        display: flex;
+		        flex-direction: column;
+		        justify-content: center;
+		    }
+		    
+		    .album-art {
+		        width: 200px;
+		        height: 200px;
+		    }
+		    
+		    .playlist-section {
+		        width: 300px;
+		        border-top: none;
+		        border-left: 1px solid var(--surface-light);
+		        height: 100%;
+		        overflow-y: auto;
+		    }
+		}
+
+		/* High DPI displays */
+		@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+		    .album-art {
+		        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+		    }
+		    
+		    .play-btn {
+		        box-shadow: 0 8px 40px rgba(99, 102, 241, 0.6);
+		    }
+		}
+
+		/* Dark mode media query */
+		@media (prefers-color-scheme: dark) {
+		    :root {
+		        --primary-color: #818cf8;
+		        --primary-dark: #6366f1;
+		        --primary-light: #a5b4fc;
+		        --background: #0f172a;
+		        --surface: #1e293b;
+		        --surface-light: #334155;
+		        --text-primary: #f1f5f9;
+		        --text-secondary: #94a3b8;
+		    }
+		}
+
+		/* Reduced motion support */
+		@media (prefers-reduced-motion: reduce) {
+		    * {
+		        animation-duration: 0.01ms !important;
+		        animation-iteration-count: 1 !important;
+		        transition-duration: 0.01ms !important;
+		    }
+		    
+		    .vinyl-record.playing {
+		        animation: none;
+		    }
+		}
+
+		/* Print styles */
+		@media print {
+		    .music-player {
+		        box-shadow: none;
+		        border: 1px solid #000;
+		    }
+		    
+		    .control-buttons,
+		    .volume-control,
+		    .playlist-actions {
+		        display: none;
+		    }
+		}
+
+		/* CLASE PARA OCULTAR ELEMENTOS */
+		.hidden {
+		    display: none !important;
+		}
+
+		/* Efecto de brillo en el centro */
+		.vinyl-center {
+		    position: absolute;
+		    top: 50%;
+		    left: 50%;
+		    transform: translate(-50%, -50%);
+		    width: 80px;
+		    height: 80px;
+		    background: radial-gradient(circle, #ff6b6b, #c92a2a);
+		    border-radius: 50%;
+		    box-shadow: inset 0 0 10px rgba(0,0,0,0.3), 0 0 20px rgba(255,107,107,0.5);
+		    animation: pulse 2s infinite alternate;
+		}
+
+		@keyframes pulse {
+		    0% { box-shadow: inset 0 0 10px rgba(0,0,0,0.3), 0 0 20px rgba(255,107,107,0.5); }
+		    100% { box-shadow: inset 0 0 10px rgba(0,0,0,0.3), 0 0 30px rgba(255,107,107,0.8); }
+		}
+
+		/* ===== AGUJA DEL VINILO ===== */
+		.needle {
+		    position: absolute;
+		    top: 20px;
+		    right: 30px;
+		    width: 120px;
+		    height: 4px;
+		    background: linear-gradient(to right, transparent, #ffffff, transparent);
+		    transform: rotate(-30deg);
+		    transform-origin: right center; /* ⬅️ La aguja gira desde la punta */
+		    z-index: 3; /* ⬅️ Mayor que el vinilo (z-index: 2) */
+		    transition: transform 0.4s ease;
+		}
+
+		.needle::before {
+		    content: '';
+		    position: absolute;
+		    top: 0;
+		    right: -10px;
+		    width: 20px;
+		    height: 20px;
+		    background: #ffffff;
+		    border-radius: 50%;
+		    box-shadow: 0 0 10px rgba(255,255,255,0.5);
+		}
+
+		.needle-tip {
+		    position: absolute;
+		    top: 0;
+		    right: -10px;
+		    width: 20px;
+		    height: 20px;
+		    background: #ff6b6b;
+		    border-radius: 50%;
+		    box-shadow: 0 0 10px rgba(255,107,107,0.8);
+		    animation: pulse 2s infinite alternate;
+		}
+
+		@keyframes pulse {
+		    0% { box-shadow: 0 0 10px rgba(255,107,107,0.8); }
+		    100% { box-shadow: 0 0 20px rgba(255,107,107,1); }
+		}
+
+		/* Cuando el vinilo está jugando, la aguja se mueve ligeramente */
+		.vinyl-record.playing + .needle {
+		    transform: translate(-50%, -50%) rotate(-25deg);
+		}
+
+		/* Aguja cuando el vinilo está reproduciendo */
+		.vinyl-record.playing + .needle{
+		    transform: rotate(-25deg);
+		}
+
+		/* Aguja cuando el vinilo está pausado */
+		.vinyl-record:not(.playing) + .needle{
+		    transform: rotate(-30deg);
+		}
+
+		@media screen and (orientation: landscape) and (max-height: 500px) {
+		    .music-player {
+		        flex-direction: row;
+		        max-width: 100%;
+		        height: 100vh;
+		        border-radius: 0;
+		        display: flex;
+		        flex-direction: row;
+		    }
+		    
+		    .player-header {
+		        flex-direction: column;
+		        padding: 1rem;
+		        width: 300px;
+		        height: 100%;
+		        justify-content: center;
+		    }
+		    
+		    .player-main {
+		        flex: 1;
+		        padding: 1rem;
+		        display: flex;
+		        flex-direction: column;
+		        justify-content: center;
+		    }
+		    
+		    .album-art {
+		        width: 200px;
+		        height: 200px;
+		    }
+		    
+		    .playlist-section {
+		        width: 300px;
+		        border-top: none;
+		        border-left: 1px solid var(--surface-light);
+		        height: 100%;
+		        overflow-y: auto;
+		    }
+		}
+
+		.album-info{
+		    position: relative;
+		    z-index: 5;
+		}
+
+		.cloud-btn {
+		    background: linear-gradient(135deg, #0ea5e9, #22d3ee);
+		    color: white;
+		    box-shadow: 0 4px 15px rgba(34, 211, 238, 0.4);
+		}
+
+		.cloud-btn:hover {
+		    transform: scale(1.1);
+		    box-shadow: 0 6px 25px rgba(34, 211, 238, 0.6);
+		}
+
+		/* Estado ACTIVO (cuando está usando canciones web) */
+		.cloud-btn.active {
+		    background: linear-gradient(135deg, #22c55e, #4ade80);
+		    box-shadow: 0 4px 20px rgba(74, 222, 128, 0.6);
+		}
+
+	</style>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="music-player">
+        <!-- Header -->
+        <header class="player-header">
+            <div class="logo">
+                <i class="fas fa-music"></i>
+                <span>MusicFlow</span>
+            </div>
+            <div class="header-actions">
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="player-main">
+            <!-- Album Art Section -->
+            <section class="album-section">
+                <div class="album-container">
+                    <div class="album-art" id="albumArt">
+
+                        <div class="vinyl-record" id="vinylRecord">
+                            <div class="vinyl-center"></div>
+                        </div>
+
+                        <div class="album-placeholder">
+                            <i class="fas fa-compact-disc"></i>
+                        </div>
+
+                    <!-- AGUJA FUERA DEL DISCO -->
+                    <div class="needle"></div>
+
+                    </div>
+                    <div class="album-info">
+                        <h2 class="song-title" id="songTitle">Selecciona una canción</h2>
+                        <p class="artist-name" id="artistName">Artista desconocido</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Progress Section -->
+            <section class="progress-section">
+                <div class="time-display">
+                    <span class="current-time" id="currentTime">0:00</span>
+                    <span class="total-time" id="totalTime">0:00</span>
+                </div>
+                <div class="progress-bar">
+                    <input type="range" class="progress-slider" id="progressSlider" min="0" max="100" value="0">
+                    <div class="progress-track" id="progressTrack"></div>
+                </div>
+            </section>
+
+            <!-- Controls Section -->
+            <section class="controls-section">
+                <div class="control-buttons">
+                    <button class="control-btn" id="shuffleBtn" title="Aleatorio">
+                        <i class="fas fa-random"></i>
+                    </button>
+                    <button class="control-btn" id="prevBtn" title="Anterior">
+                        <i class="fas fa-step-backward"></i>
+                    </button>
+                    <button class="control-btn play-btn" id="playBtn" title="Reproducir">
+                        <i class="fas fa-play"></i>
+                    </button>
+                    <button class="control-btn" id="nextBtn" title="Siguiente">
+                        <i class="fas fa-step-forward"></i>
+                    </button>
+                    <button class="control-btn" id="repeatBtn" title="Repetir">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Volume Section -->
+            <section class="volume-section">
+                <div class="volume-control">
+                    <button class="volume-btn" id="volumeBtn">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="70">
+                    <span class="volume-value" id="volumeValue">70%</span>
+                </div>
+            </section>
+        </main>
+
+        <!-- Playlist Section -->
+        <section class="playlist-section" id="playlistSection">
+            <div class="playlist-header">
+                <h3>Lista de Reproducción</h3>
+                <div class="playlist-actions">
+                	<button class="playlist-btn" id="addFolderBtn" title="Agregar carpeta">
+					    <i class="fas fa-folder-open"></i>
+					</button>
+                    <button class="playlist-btn" id="clearPlaylistBtn" title="Limpiar lista">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                    <button class="playlist-btn" id="addFileBtn" title="Agregar archivo">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <button class="playlist-btn cloud-btn" onclick="addByURL()" title="Agregar URL´S">
+						<i class="fas fa-cloud"></i>
+					</button>
+                    <input type="file" id="fileInput" accept="audio/*" multiple style="display: none;">
+                    <input type="file" id="folderInput" webkitdirectory multiple style="display: none;">
+                </div>
+            </div>
+            <div class="playlist-container" id="playlistContainer">
+                <!-- Playlist items will be added dynamically -->
+            </div>
+        </section>
+
+        <!-- Audio Element -->
+        <audio id="audioPlayer"></audio>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span class="toast-message"></span>
+    </div>
+
+    <script>
+    	const data = [
+    		{
+		        title: "Track 1.mp3",
+		        audio: "https://def2.pcloud.com/cBZEqj09V7ZyhGpEw7ZZZHxEp5kZlXZZPVLZkZ7SEYZjYZz4ZATZ4LZoRZr4ZpHZrRZULZEHZ9YZvLZqpZiYZC72t5ZyuMF4OKSokfUkWxTS3pmEfkBdqm7/My%20Demons%20-%20AMV%20-%E3%80%8CAnime%20Mix%E3%80%8D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 2.mp3",
+		        audio: "https://def2.pcloud.com/cBZr3j09V7ZPKGpEw7ZZZHxEp5kZlXZZGqzZkZSbqRZuzZy9ZKRZXmZGRZEQZgYZ3HZQQZMQZETZjmZLHZoRZx72t5ZPGpFHaBe9U0cBVcCaWejuJThI5dV/My%20Enemy%20-%20AMV%20-%E3%80%8CAnime%20Mix%E3%80%8D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 3.mp3",
+		        audio: "https://def4.pcloud.com/cBZgqu09V7ZuqipEw7ZZZzxEp5kZlXZZPVLZkZP62SZQQZMQZqYZKYZw8ZymZfLZCmZvFZyQZzYZpmZbHZhRZl72t5Zbkm0QL0PC0ySzbmhK0LRkHz5JjL7/My%20Hero%20Academia%20_%20Rakudai%20Kishi%20No%20Cavalry%E3%80%90AMV%E3%80%91-%20The%20Script%20-%20Superheroes%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 4.mp3",
+		        audio: "https://def3.pcloud.com/cBZVAu09V7Zb7rpEw7ZZZzxEp5kZlXZZGqzZkZ7EJYZf4ZnFZKRZvRZyzZYQZOHZFYZVpZR4ZzLZqLZJ4ZmYZd72t5ZtuNihFHef8JvnhEYNNBuzLz2aQI7/My%20Hero%20Academia%20x%20Attack%20on%20Titan%20x%20One%20Piece%20AMV%20-%20Gladiators%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 5.mp3",
+		        audio: "https://def4.pcloud.com/cBZaDf09V7ZbscpEw7ZZZzxEp5kZlXZZPVLZkZ7TqQZGHZe8ZQYZqmZWLZjQZITZzQZcQZPLZEFZC4ZdQZDmZt72t5ZFVzhLda5FLSnfs33EN9GE0DqDtxk/My%20Hero%20Academia%20x%20Demon%20Slayer%20AMV%20%5BGLADIATOR%5D%20HD%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 6.mp3",
+		        audio: "https://def2.pcloud.com/cBZQxf09V7ZoEcpEw7ZZZRxEp5kZlXZZGqzZkZCGebZXmZ78ZFYZlmZI8Z3RZuLZwYZNpZ9QZnFZgLZ6LZGYZO72t5ZzW9KCrQd9jkPmOKJbluCK8VxqXzk/My%20Hero%20Academia%20x%20Dragon%20Ball%20%E3%80%8CAMV%20%E3%80%8D_%20_Chance_%20%5BNEFFEX%5D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 7.mp3",
+		        audio: "https://def1.pcloud.com/cBZFof09V7Z6fopEw7ZZZRxEp5kZlXZZPVLZkZK4VLZCmZpQZbmZcpZR4ZpmZg4ZETZbHZQYZAQZGFZSmZ6QZU72t5ZRNXg9GRyMsurnXQsgpmfL0iRbRnV/My%20Name%20-%20Anime%20Mix%20%5B%20AMV%20%5D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 8.mp3",
+		        audio: "https://def3.pcloud.com/cBZV0B09V7Z3CopEw7ZZZRxEp5kZlXZZGqzZkZVjizZ6LZ79ZKHZPzZUQZkmZbzZvLZCRZ54ZQYZTmZgHZ9QZI72t5ZWopsBiyBaFSFrvT51MYlw0zS9Diy/My%20Time%20-%E3%80%8CAMV%E3%80%8D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 9.mp3",
+		        audio: "https://def4.pcloud.com/D4Z2SB09V7Z6JyHEw7ZZZLxEp5kZlXZZPVLZkZpBXzZrYZnRZB8ZN72t5ZYrrw6s8KxNJGjg2apFCYYQuOQIH7/Mystery%20Unfolds%20_%20Lord%20of%20the%20Mysteries%20Music%20Video%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 10.mp3",
+		        audio: "https://def3.pcloud.com/cBZHiB09V7Z1w7HEw7ZZZLxEp5kZlXZZGqzZkZ8dYSZHYZdYZbmZPzZtLZA8ZjQZwmZcLZgRZfLZnFZsmZiQZa72t5ZSjj8YS8awSXOuxdFu7XE9k9f8HbV/Nanatsu%20no%20Taizai%20AMV%20-%20My%20Demons%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 11.mp3",
+		        audio: "https://def3.pcloud.com/cBZV8209V7ZMfkHEw7ZZZLxEp5kZlXZZPVLZkZiAshZ3FZeQZAzZ9zZwRZvmZxTZK4Z9FZoJZITZy4Z34ZSmZv72t5ZmnJ80k8IdkL7BvTOipY1f0AWYiRV/Naruto%20AMV_%20Akatsuki%20-%20Phenomenon%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 12.mp3",
+		        audio: "https://def3.pcloud.com/cBZcC209V7ZjeXHEw7ZZZLxEp5kZlXZZGqzZkZqnLYZa4ZYYZGYZWpZ8RZYmZe8ZNmZ9FZgLZ6YZSmZnzZNTZr72t5ZHxk6yQCInfjN5DsgG80xyBjDY6CX/Naruto%20Shippuden%20%5B295%5D%20-%20When%20The%20Beat%20Drops%20%28AMV%29%20%E3%80%901080p%E3%80%91%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 13.mp3",
+		        audio: "https://def3.pcloud.com/cBZYFW09V7ZWcVHEw7ZZZ4xEp5kZlXZZPVLZkZqDduZiJZyzZHLZr4Z6QZX9ZSmZCQZKMZ3YZtmZSRZn4ZCmZyk2t5ZjuGImsMOWaRTCDbS6SaF5BPVgUk7/Naruto%20VS%20Pain%20-%20LP%20New%20Divide%20%5BHD%5D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 14.mp3",
+		        audio: "https://def1.pcloud.com/cBZGDh09V7ZldUpEw7ZZZ4xEp5kZlXZZGqzZkZnOjYZrRZAzZX4ZIFZmLZeLZyHZoJZ3YZVmZCmZtmZgYZDmZ7k2t5Zbb0hK9ABKa7wU6vhVX4XYLjRYvdV/Naruto-Monster%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 15.mp3",
+		        audio: "https://def1.pcloud.com/cBZzhW09V7Zx10HEw7ZZZ4xEp5kZlXZZPVLZkZ2T7QZrHZPYZM4ZgmZbRZrRZXHZdQZoJZjFZy9Z34ZrQZFQZXk2t5Z9uwKMUVH1JJkoSIyHNiNeSBmkfhy/Naruto%E3%80%8CAMV%E3%80%8DBreath%20Of%20Life%20HD%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 16.mp3",
+		        audio: "https://def2.pcloud.com/cBZXEW09V7Zrn5HEw7ZZZ8xEp5kZlXZZGqzZkZ5iSBZXpZFLZHzZ2pZSmZa4Zi8ZV4ZjRZHYZ9LZ6QZtmZkLZ5k2t5Z14EBtG1uT3hh6yx2fhms6YVRS4gX/Nekketsu%20IMPACT%20__%20-%20Anime%20MV%20%E2%99%AB%20AMV%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 17.mp3",
+		        audio: "https://def2.pcloud.com/cBZmE109V7ZaiLHEw7ZZZ8xEp5kZlXZZPVLZkZWUEQZX9ZPLZcpZhQZR4ZSYZNmZVFZGHZ7YZvmZCYZLHZqQZpk2t5ZkM4uetAnQbYXj96pvOCSi5a6F1XX/Nekrophilie%20-%20Anime%20MV%20%E2%99%AB%20AMV%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 18.mp3",
+		        audio: "https://def4.pcloud.com/cBZYAS09V7ZibapEw7ZZZ8xEp5kZlXZZGqzZkZKtsRZETZg4ZiHZNmZAQZTHZhHZzRZKRZ44Z79Z6YZI4ZbRZzk2t5ZJ7h8vCcilTfdyiTS6OVHc5gQFqJX/Nevada%20%5B%20AMV%20-%20Mix%20%5D%20Anime%20Mix%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 19.mp3",
+		        audio: "https://def1.pcloud.com/cBZVbe09V7ZE48HEw7ZZZQxEp5kZlXZZPVLZkZWfS4ZuLZiRZXHZ1YZLHZYYZk8ZEFZ1HZ9QZ9LZ3QZ1QZwLZLk2t5Z6f6QRqozx55SeWsYdx7sSkGA4Qnk/Never%20Back%20Down%20-%20AMV%20-%E3%80%8CAnime%20Mix%E3%80%8D%28MP3_160K%29_1.mp3"
+		    },
+		    {
+		        title: "Track 20.mp3",
+		        audio: "https://def3.pcloud.com/cBZlFe09V7ZAI4HEw7ZZZQxEp5kZlXZZGqzZkZWfS4ZVHZLHZImZLLZYmZ0mZMRZtLZFQZGHZxpZB4ZzzZSRZYk2t5ZGT0b4lBKFcjpQ8WIXvA8UmzU97Lk/Never%20Back%20Down%20-%20AMV%20-%E3%80%8CAnime%20Mix%E3%80%8D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 21.mp3",
+		        audio: "https://def4.pcloud.com/cBZCde09V7ZeYQHEw7ZZZQxEp5kZlXZZPVLZkZ5xlRZdpZCmZNYZamZAQZjmZrQZ1HZrRZjzZUYZyLZtzZFpZhk2t5ZOjtDF7au6GL4ugVIdm4AApqiCvJ7/Never%20Give%20Up%20-%20AMV%20-%E3%80%8CAnime%20Mix%E3%80%8D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 22.mp3",
+		        audio: "https://def4.pcloud.com/cBZv7n09V7ZaXYHEw7ZZZYxEp5kZlXZZGqzZkZ2hNYZbmZKHZTmZXHZamZizZwLZwmZUFZ44ZrQZSYZCRZtmZjk2t5ZVJ0kPeE9xCBILB2xu0n8Dk85ko4y/New%20World%20-%20Anime%20MV%20%E2%99%AB%20AMV%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 23.mp3",
+		        audio: "https://def2.pcloud.com/cBZKDn09V7ZMJmHEw7ZZZYxEp5kZlXZZPVLZkZS9BRZUQZImZgmZjmZKMZnzZy4ZrQZzzZRQZ7QZRYZB4Z0mZBk2t5ZDpMsNbcruHYBqe8Lnf8IOk6pcP3X/NO%20CONF%C3%8DES%20EN%20M%C3%8D%20%28Yo%20olvido...%20Patricia%20NO%29%20%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 24.mp3",
+		        audio: "https://def3.pcloud.com/cBZYvn09V7ZHYbHEw7ZZZYxEp5kZlXZZGqzZkZe9AYZeFZMLZy9ZbLZB8Zy4ZaTZo4ZFYZ8RZjFZI4ZGYZxpZWk2t5ZfO3IYxNuNSLdet7leJC775BDNNvk/NO%20ERA%20LOCURA_%20ERA%20VISI%C3%93N%20%E2%9A%A1%EF%B8%8F%20_%20El%20Loco%20Que%20Ten%C3%ADa%20Raz%C3%B3n%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 25.mp3",
+		        audio: "https://def2.pcloud.com/cBZ02909V7ZFkSHEw7ZZZYxEp5kZlXZZPVLZkZKdqzZLHZARZmzZvHZKYZd8ZpmZdmZEmZ3mZhQZ1YZNpZf4ZDk2t5ZtzjU8sFYHUQ83BKmVnb5hFkLiP5y/No%20Fear%20-%E3%80%8CAMV%E3%80%8D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 26.mp3",
+		        audio: "https://def1.pcloud.com/D4Zgz909V7ZlyhHEw7ZZZmxEp5kZlXZZGqzZkZnUwJZyzZgmZyQZ1k2t5ZMBThsgGkD7BCG9ifvzrgp8ue8UH7/No%20Fear%E3%80%8CAMV%E3%80%8DAnime%20Mix%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 27.mp3",
+		        audio: "https://def4.pcloud.com/cBZUP909V7ZtVSHEw7ZZZmxEp5kZlXZZPVLZkZIAKYZdHZHYZwYZeFZfLZDYZd8ZxTZdmZM4ZORZiRZDHZ0MZnk2t5ZHeI8vjBEAY0ruaF2XHs4JfSYJY1V/No%20Rival%20-%20AMV%20-%20%5BAnime%20MV%5D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 28.mp3",
+		        audio: "https://def2.pcloud.com/cBZnQM09V7ZpTjHEw7ZZZmxEp5kZlXZZGqzZkZb3tmZXmZGHZTmZDQZi4ZwYZvQZvFZv4ZdQZ9RZETZyMZYpZMk2t5ZQJPnozKaH9p4OvIHrJvgG43pbyg7/No%20Rival%20-%20AMV%20-%E3%80%8CAnime%20Mix%E3%80%8D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 29.mp3",
+		        audio: "https://def3.pcloud.com/cBZjHM09V7ZzSjHEw7ZZZbxEp5kZlXZZPVLZkZ4VNQZbmZ3FZlpZhLZdYZIYZ5LZQQZcpZrLZy9ZPQZ0mZ3HZgk2t5ZIywOjzXlRSYs1zJsA4rWUVgmyDV0/NO%20TE%20ARRUIN%C3%89...%20TE%20DEJ%C3%89%20SER%20T%C3%9A%20%20_%20La%20Venganza%20Que%20No%20Hace%20Ruido%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 30.mp3",
+		        audio: "https://def4.pcloud.com/cBZqvM09V7ZnFfHEw7ZZZbxEp5kZlXZZGqzZkZKlJ8ZDHZxQZNLZEmZeFZaTZ34ZLpZsRZuYZn4ZzFZyHZM4ZPk2t5ZLsEKLDtLUoSYhsm5QyNINmUeN1A7/No%20Turning%20Back%20-%20AMV%20-%E3%80%8CAnime%20Mix%E3%80%8D%28MP3_160K%29_1.mp3"
+		    },
+		    {
+		        title: "Track 31.mp3",
+		        audio: "https://def2.pcloud.com/cBZV6M09V7ZCEuHEw7ZZZbxEp5kZlXZZPVLZkZKlJ8ZdzZe8ZUYZdmZUTZDLZnFZkLZm4ZjRZPQZo4ZipZ4LZxk2t5ZECTnLXWxn3FRVqx7DntYKfnphabX/No%20Turning%20Back%20-%20AMV%20-%E3%80%8CAnime%20Mix%E3%80%8D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 32.mp3",
+		        audio: "https://def2.pcloud.com/cBZI2T09V7ZVbBHEw7ZZZhxEp5kZlXZZGqzZkZLAFQZvRZIQZz4Z3FZNYZ78ZeQZOTZwQZjRZSFZjmZsRZVpZdk2t5Z7y7FMtP19fXeEEnvjShTkm9uv8HV/NOCHEBUENA%20%E2%9C%A8%20_%20La%20Canci%C3%B3n%20Que%20Te%20Hace%20Sentir%20la%20Navidad%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 33.mp3",
+		        audio: "https://def4.pcloud.com/cBZ02T09V7ZSQBHEw7ZZZhxEp5kZlXZZPVLZkZH8TRZQQZN4ZxHZKMZeLZuLZrLZvFZbRZHmZMQZLHZYRZAQZqk2t5ZtiSDlQ4KaD8l2aRlpjvwTVpJcxly/Nurture%20-%20Game%20MV%20%E2%99%AB%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 34.mp3",
+		        audio: "https://def1.pcloud.com/cBZ6Fg09V7ZCo2HEw7ZZZhxEp5kZlXZZGqzZkZj9JQZfHZi4Z8RZdQZPpZRmZdpZwRZ6YZoLZGFZ1LZC4ZK8ZEk2t5Zvu4gNifa8v4hazdLsLdIDVKvm99V/oh%20no_%20__%20jinx%20arcane%20AMV%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 35.mp3",
+		        audio: "https://def2.pcloud.com/cBZ1yg09V7Ztt2HEw7ZZZSxEp5kZlXZZPVLZkZuhb4ZJRZLzZuQZrHZrQZEFZVmZN4ZATZEHZxHZDYZzYZx4ZOk2t5Z0ve6sDVNguXk2lhEWTE4y4FqJJNV/Old%20Neil_s%20Last%20Farewell%E3%80%8CLORD%20OF%20MYSTERIES%20EP9%20AMV%E3%80%8D4K%2060FPS%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 36.mp3",
+		        audio: "https://def3.pcloud.com/cBZMCg09V7ZpYsHEw7ZZZSxEp5kZlXZZGqzZkZUE4mZ1YZULZyYZx4ZNRZbmZSHZNTZlQZIYZDmZJRZtmZUQZUk2t5ZYsl6d57C6GuheuI9DPl5WXtjNThk/On%20my%20Mind%20_%20AMV%20_%20Anime%20Mix%20_%20Happy%20Hardcore%20MV%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 37.mp3",
+		        audio: "https://def3.pcloud.com/cBZvFP09V7ZbaDHEw7ZZZSxEp5kZlXZZPVLZkZwRXSZVmZORZUTZopZWpZUzZrRZpmZQQZqYZ44ZrQZNmZ3QZNk2t5ZqJNRggLWe5uC6AYic4q2OH45IDvy/One%20more%20Seat%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 38.mp3",
+		        audio: "https://def4.pcloud.com/cBZrhP09V7Zbh1HEw7ZZZjxEp5kZlXZZGqzZkZ7eVYZ6zZYYZ8HZ3RZAHZvzZr4ZUQZUFZhLZjQZDmZO8ZwYZak2t5ZfMCRTNABXw7fOm6vuKouk01FCox7/One%20Piece%20AMV%20-%20Riptide%20%5BHD%5D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 39.mp3",
+		        audio: "https://def4.pcloud.com/cBZtqb09V7ZvjEpEw7ZZZjxEp5kZlXZZPVLZkZzzpSZ1YZ2mZL4ZDmZo4ZPLZvQZmYZvRZtmZIYZ1HZbLZwHZGk2t5ZK8eVQSbkiHJ251XfsmCAJYYmYPV7/One%20Piece%20AMV%20-%20Rise%28Skillet%29%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 40.mp3",
+		        audio: "https://def1.pcloud.com/cBZ6Kh09V7ZAVIpEw7ZZZjxEp5kZlXZZGqzZkZ43pQZr4ZN4ZrLZNLZAQZvFZ5FZgRZXQZg4ZdmZUFZz4Z9FZvk2t5Z4pHb8N5NoWVqfvQXpvSDqYOBXBty/ONE%20PIECE%20AMV%20-%20War%20of%20Change%20%5BHD%5D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 41.mp3",
+		        audio: "https://def1.pcloud.com/cBZPoP09V7ZDieHEw7ZZZjxEp5kZlXZZPVLZkZap2bZJ4Z9YZkQZLHZuYZDQZIYZMFZNmZuLZ8QZ6YZRmZNLZck2t5ZKMU7YcEwUAjIluYI0DHuLLEgWiCV/One%20piece%20AMV%20-%20War%20of%20change%20%5BThousand%20Foot%20Krutch%5D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 42.mp3",
+		        audio: "https://def4.pcloud.com/cBZpuC09V7Z7gnHEw7ZZZuxEp5kZlXZZGqzZkZLXD2ZYHZI8ZITZbRZ9QZ1LZmYZz4ZpQZaYZPHZhFZUYZrYZyX2t5ZbVtNNkBTbuXn364GYp6gzSUyG6ry/One%20Piece-%20Impel%20Down-%20Till%20I%20Collapse-AMV%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 43.mp3",
+		        audio: "https://def4.pcloud.com/cBZGLx09V7ZDoMHEw7ZZZuxEp5kZlXZZPVLZkZLUT2ZImZeFZARZGYZdLZA8Zr4ZcpZQFZ2mZ3FZ49ZwRZI4Z7X2t5ZNx5hxTsrqspy0FG93sIOTJgP6XJX/Our%20Dream%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 44.mp3",
+		        audio: "https://def1.pcloud.com/cBZVcC09V7ZLJMHEw7ZZZuxEp5kZlXZZGqzZkZL168ZGRZk4ZgRZnRZ4RZCzZp9ZaTZKQZQHZrQZvmZvLZGzZXX2t5ZxyYVou2yI3meFkwCLTD4KX8AvTkk/Pain%20_%20AMV%20_%20Anime%20Mix%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 45.mp3",
+		        audio: "https://def4.pcloud.com/cBZm2x09V7ZmzTHEw7ZZZfxEp5kZlXZZPVLZkZaeJ8ZkmZmLZbHZJHZIFZImZMYZSRZyYZGYZ3RZCzZMLZxRZ5X2t5Z5qMG9xvrgjjRizgO3STmyR0FBjMk/Para%20Los%20Que%20Se%20Cansaron%20De%20Ser%20Los%20Buenos%20%E2%80%93%20Dicen%20Que%20Soy%20El%20Malo%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 46.mp3",
+		        audio: "https://def1.pcloud.com/cBZAPK09V7Zm3xHEw7ZZZfxEp5kZlXZZGqzZkZ8dvLZPpZmQZVpZ0MZ1HZC4ZvmZX9Z1LZNpZgYZ2mZLLZiQZpX2t5ZmOcEQEL9Wc58exPb6IEumhsCosdV/Path%20of%20the%20Fool%20-%20LoTM%20inspired%20edit%E3%80%8CAMV%E3%80%8D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 47.mp3",
+		        audio: "https://def2.pcloud.com/cBZixK09V7Z5ixHEw7ZZZfxEp5kZlXZZPVLZkZMa9LZTQZjQZuzZhLZ1LZdYZiYZW8ZYHZi8ZIFZGmZiQZsRZRX2t5ZBjzQaa4YwzX8Mj9naSKzwmEecDRX/Paz_%20Amar_%20Fuerza%20y%20Alegr%C3%ADa%20%20%28Lo%20que%20pediste...%20fui%20yo%29%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 48.mp3",
+		        audio: "https://def3.pcloud.com/cBZuml09V7ZFnKHEw7ZZZBxEp5kZlXZZGqzZkZJ8zQZ1QZGFZFpZ0mZ0QZ34ZuzZXHZaTZyLZvQZc4ZfLZnFZLX2t5ZxYlSS4oT0SkRs0rCvse7bj3oWc8X/Petal%20%5BAkross%20Con%202012_%20SMASH_%202013%20Best%20Drama%5D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 49.mp3",
+		        audio: "https://def3.pcloud.com/cBZWdI09V7ZOiyzEw7ZZZBxEp5kZlXZZPVLZkZl8B0VZW8ZFYZDHZ1LZSmZfHZ0RZTQZcQZqpZDLZLHZ1QZm4Z4X2t5ZyGKr72kCgDjIXpjXYOgfhbzE1PWy/PHIM%20CA%20NH%E1%BA%A0C%20T%C3%82N%20NG%C6%AF%E1%BB%9CI%20TRONG%20GIANG%20H%E1%BB%92%20_%20L%C3%82M%20CH%E1%BA%A4N%20KHANG%20_%202014%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 50.mp3",
+		        audio: "https://def4.pcloud.com/cBZkzd09V7Z8UdHEw7ZZZ2xEp5kZlXZZGqzZkZv0emZumZvQZKYZrLZlmZATZtmZ54ZamZhRZLHZfHZUYZjYZQX2t5ZONswflJgEe55TVuGHGljvV4AV0U7/Phoenix%20-%20AMV%20-%E3%80%8CAnime%20Mix%E3%80%8D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 51.mp3",
+		        audio: "https://def1.pcloud.com/cBZz8S09V7ZiWApEw7ZZZ2xEp5kZlXZZPVLZkZeF5QZbmZdHZFYZtLZ49ZuLZX9ZvzZR4ZumZgYZgHZCQZRYZSX2t5ZTc77IHSaBu5bl4Ugv1enkbF62gIX/Play%20Date%20AMV%20%5B%20Anime%20MV%20%20%5D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 52.mp3",
+		        audio: "https://def2.pcloud.com/cBZQ7h09V7ZdQOpEw7ZZZ2xEp5kZlXZZGqzZkZxDYmZkQZ9QZqmZRQZDYZzYZ5LZTmZlpZiYZPLZ9zZYRZmLZuX2t5Zjhys9rl7QBBTxbH8YGBEsXCjzlvX/Poison%20%5BThe%20Harem%20MEP%5D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 53.mp3",
+		        audio: "https://def4.pcloud.com/cBZWsm09V7ZMxdpEw7ZZZWxEp5kZlXZZPVLZkZ0OLHkZK8ZWmZFYZmQZhLZzRZgLZi8ZbzZ0QZ1YZEmZbHZazZfX2t5Z29DYgou8ScHNxuB8diUtmQTwNWu7/Pov%20the%20year%20ends%20with%20you%20transported%20to%20the%20arcane%20universe%20%28arcane%20playlist%29%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 54.mp3",
+		        audio: "https://def2.pcloud.com/cBZoDm09V7ZfddpEw7ZZZWxEp5kZlXZZGqzZkZwifwkZMmZxTZdmZ9QZVmZw8Z6LZqpZxzZFLZGmZHzZATZHHZWX2t5Z3EdHYCrGPm7qBfRukeDT3zmIu4oV/pov%20your%20dating%20a%20certain%20pink%20haired%20officer_%20%28VI%20Arcane%20playlist%29_%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 55.mp3",
+		        audio: "https://def4.pcloud.com/cBZc9I09V7ZdqyzEw7ZZZWxEp5kZlXZZPVLZkZNzSjkZhFZhmZJHZIFZCzZWpZqQZd4ZSmZN4ZrLZpQZ3mZbLZDX2t5ZYNbFOF5V9c4i6h18kUEMHLqD9xmy/POV_%20Jinx%20takes%20you%20to%20Piltover%20to%20cause%20mischief%20as%20a%20date%20idea%20_arcane%20_jinx%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 56.mp3",
+		        audio: "https://def1.pcloud.com/cBZVw759V7ZjqezEw7ZZZsxEp5kZlXZZGqzZkZIu31VZDQZtQZrHZvmZpYZL4ZbQZHQZ0mZk4Zi8ZxTZdYZFFZ1X2t5Zr7aqAGRUAc5EjK5XwPpI3jVsNqjy/pov_%20jinx_s%20state%20of%20mind%20_%20jinx%20playlist%28MP3_160K%29_1.mp3"
+		    },
+		    {
+		        title: "Track 57.mp3",
+		        audio: "https://def1.pcloud.com/cBZ8Ny59V7Z0DDzEw7ZZZsxEp5kZlXZZPVLZkZIu31VZd8ZcRZJYZ9YZ28ZaQZ6QZC4ZN4ZuQZzLZSRZGLZ1zZeX2t5ZzKlMQ24We7pF6Hbd6FV75XTeoRvy/pov_%20jinx_s%20state%20of%20mind%20_%20jinx%20playlist%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 58.mp3",
+		        audio: "https://def1.pcloud.com/cBZ6f759V7Zro1zEw7ZZZDxEp5kZlXZZGqzZkZkNv8ZgLZ54ZNYZB8ZFHZYLZuQZiHZ0QZazZgRZSYZn4ZpYZ9X2t5Z6175t6oWPdkVUM2cGbcuUjXF6rOV/POV_%20Te%20cansaste%20de%20ser%20buena%20y%20te%20volviste%20LA%20VILLANA%20%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Track 59.mp3",
+		        audio: "https://def3.pcloud.com/cBZLhk59V7ZI19zEw7ZZZDxEp5kZlXZZPVLZkZ4SS8ZN4ZbRZKHZjYZQQZNYZp9ZhLZ1mZamZy4ZaTZLpZJRZCX2t5Z9PaXye5E3t5PvzMeg0H0jzLVIYEX/Power%20-%20AMV%20-%E3%80%8CAnime%20Mix%E3%80%8D%28MP3_160K%29_1.mp3"
+		    },
+		    {
+		        title: "Track 60.mp3",
+		        audio: "https://def4.pcloud.com/cBZK0k59V7ZkonzEw7ZZZ1xEp5kZlXZZGqzZkZ4SS8ZNmZCYZfLZYmZOYZsmZaQZcHZ8QZo8ZkLZVHZbRZK4ZxX2t5ZoIJagQPlM1kGAfu7pSz8TRJka5P7/Power%20-%20AMV%20-%E3%80%8CAnime%20Mix%E3%80%8D%28MP3_160K%29.mp3"
+		    },
+		    {
+		        title: "Lynyrd Skynyrd  Free Bird Official Audio.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774233496/Lynyrd_Skynyrd_Free_Bird_Official_Audio_eubzbv.mp3"
+		    },
+		    {
+		        title: "Tragedy.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774233473/Tragedy_wl0owr.mp3"
+		    },
+		    {
+		        title: "Oasis  Stop Crying Your Heart Out Sub Español.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774233467/Oasis_Stop_Crying_Your_Heart_Out_Sub_Espa%C3%B1ol_yfctpu.mp3"
+		    },
+		    {
+		        title: "MGMT  Little Dark Age Video.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774233437/MGMT_Little_Dark_Age_Video_iurxxc.mp3"
+		    },
+		    {
+		        title: "System of a Down  Aerials Remastered 2021.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774233430/System_of_a_Down_Aerials_Remastered_2021_yittdc.mp3"
+		    },
+		    {
+		        title: "Journey  Any Way You Want It Official HD Video  1980.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774233411/Journey_Any_Way_You_Want_It_Official_HD_Video_1980_1_wsskem.mp3"
+		    },
+		    {
+		        title: "Los Angeles Negros  Y Volveré Remastered  Audio.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774233394/Los_Angeles_Negros_Y_Volver%C3%A9_Remastered_Audio_ay3ghb.mp3"
+		    },
+		    {
+		        title: "Duran Duran  Ordinary World Official Music Video.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774233390/Duran_Duran_Ordinary_World_Official_Music_Video_mpwvjs.mp3"
+		    },
+		    {
+		        title: "LAKEY INSPIRED  Better Days.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774233381/LAKEY_INSPIRED_Better_Days_nr8mbc.mp3"
+		    },
+		    {
+		        title: "David Bowie  Starman  Subtitulada Español  Inglés.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774233372/David_Bowie_Starman_Subtitulada_Espa%C3%B1ol_Ingl%C3%A9s_sakgwn.mp3"
+		    },
+		    {
+		        title: "Duran Duran  Ordinary World Official Music Video.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774233362/Journey_Dont_Stop_Believin_Live_1981_Escape_Tour_2022_HD_Remaster_fzihz4.mp3"
+		    },
+		    {
+		        title: "José José  Si Me Dejas Ahora Ft Camilo Sesto Video Oficial.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774233334/Jos%C3%A9_Jos%C3%A9_Si_Me_Dejas_Ahora_Ft_Camilo_Sesto_Video_Oficial_a23wy0.mp3"
+		    },
+		    {
+		        title: "HUMBE  fantasmas.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774233321/HUMBE_fantasmas_x4tus3.mp3"
+		    },
+		    {
+		        title: "Coolio  Gangstas Paradise feat LV Official Music Video.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774233319/Coolio_Gangstas_Paradise_feat_LV_Official_Music_Video_u0ix28.mp3"
+		    },
+		    {
+		        title: "Bonnie Tyler feat Ben Zucker  Medley  Schlagerbooom.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774233310/Bonnie_Tyler_feat_Ben_Zucker_Medley_Schlagerbooom_2017_21102017_padrix.mp3"
+		    },
+		    {
+		        title: "America  A Horse With No Name Official Audio.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774233270/America_A_Horse_With_No_Name_Official_Audio_jeev7o.mp3"
+		    },
+		    {
+		        title: "Alvaro Torreshe vivido esperando por ti.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774233237/Alvaro_Torreshe_vivido_esperando_por_ti_yg0twb.mp3"
+		    },
+		    {
+		        title: "Who's That Girl-.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232798/Who_s_That_Girl-_mvzysv.mp3"
+		    },
+		    {
+		        title: "Weird.mp3",
+		        audio: "hthttps://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232797/Weird_eacatq.mp3"
+		    },
+		    {
+		        title: "The Getaway.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232795/The_Getaway_sdu8qw.mp3"
+		    },
+		    {
+		        title: "Underneath This Smile.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232792/Underneath_This_Smile_rz1y64.mp3"
+		    },
+		    {
+		        title: "Someone's Watching Over Me",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232784/Someone_s_Watching_Over_Me_bi5ozg.mp3"
+		    },
+		    {
+		        title: "Shine.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232780/Shine_u1x2yy.mp3"
+		    },
+		    {
+		        title: "The Last Song.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232776/The_Last_Song_l90vdm.mp3"
+		    },
+		    {
+		        title: "Rock This World.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232772/Rock_This_World_lnnr1w.mp3"
+		    },
+		    {
+		        title: "Mr James Dean.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232766/Mr_James_Dean_fc8rdn.mp3"
+		    },
+		    {
+		        title: "Jericho.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232765/Jericho_kl6rpv.mp3"
+		    },
+		    {
+		        title: "I Am.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232764/I_Am_x78qc1.mp3"
+		    },
+		    {
+		        title: "Hide Away.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232736/Hide_Away_n7evib.mp3"
+		    },
+		    {
+		        title: "Fly_2.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232735/Fly_2_lgrcrq.mp3.mp3"
+		    },
+		    {
+		        title: "Haters.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232729/Haters_temhco.mp3.mp3"
+		    },
+		    {
+		        title: "Cry.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232728/Cry_phvlle.mp3"
+		    },
+		    {
+		        title: "Dangerous To Know.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232724/Dangerous_To_Know_iwbzih.mp3"
+		    },
+		    {
+		        title: "Do You Want Me-.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232721/Do_You_Want_Me-_jm3qj1.mp3"
+		    },
+		    {
+		        title: "With Love (Bimbo Jones Remix) - remix.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232629/With_Love_Bimbo_Jones_Remix_-_remix_km7fa6.mp3"
+		    },
+		    {
+		        title: "With Love.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232627/With_Love_nugemd.mp3"
+		    },
+		    {
+		        title: "Stranger (Smax & Gold Club Mix) - remix",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232627/Stranger_Smax_Gold_Club_Mix_-_remix_hqfffu.mp3"
+		    },
+		    {
+		        title: "Stranger.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232615/Stranger_uvewim.mp3"
+		    },
+		    {
+		        title: "Wake Up.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232611/Wake_Up_yz4v6b.mp3"
+		    },
+		    {
+		        title: "Reach Out.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232608/Reach_Out_Richard_Vission_Remix_-_remix_ad4ktv.mp3"
+		    },
+		    {
+		        title: "Why Not.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232602/Why_Not_y0dp3u.mp3"
+		    },
+		    {
+		        title: "So Yesterday (Radio Remix) - remix.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232583/So_Yesterday_Radio_Remix_-_remix_najqb1.mp3"
+		    },
+		    {
+		        title: "Reach Out.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232565/Reach_Out_irgqz5.mp3"
+		    },
+		    {
+		        title: "Holiday.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232563/Holiday_om1a8t.mp3"
+		    },
+		    {
+		        title: "Play With Fire.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232563/Play_With_Fire_v36241.mp3"
+		    },
+		    {
+		        title: "Reach Out (Richard Vission Remix) - remix.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232562/Holiday_Remix_-_remix_jxqyzp.mp3"
+		    },
+		    {
+		        title: "Holiday (Remix) - remix.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232563/Holiday_om1a8t.mp3"
+		    },
+		    {
+		        title: "Play With Fire.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232563/Play_With_Fire_v36241.mp3"
+		    },
+		    {
+		        title: "Holiday (Remix) - remix.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232562/Holiday_Remix_-_remix_jxqyzp.mp3.mp3"
+		    },
+		    {
+		        title: "Fly.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232549/Fly_bpq8iu.mp3"
+		    },
+		    {
+		        title: "Come Clean (2008 Remix) - remix",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232525/Come_Clean_2008_Remix_-_remix_kdkezy.mp3"
+		    },
+		    {
+		        title: "Dignity.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232524/Dignity_abp4ph.mp3"
+		    },
+		    {
+		        title: "Beat Of My Heart.mp3",
+		        audio: "https://res.cloudinary.com/dm4ocbqkt/video/upload/v1774232523/Beat_Of_My_Heart_iluihi.mp3"
+		    }
+		];
+
+		/* PLAYER */
+
+		const player = document.getElementById("player");
+		const playerContent = document.getElementById("playerContent");
+		const playBtn = document.getElementById("play");
+		const closeBtn = document.getElementById("close");
+
+		let currentAudio = null;
+
+		/* 🔍 DETECTAR TIPO DE AUDIO */
+		function getEmbedURL(url) {
+            // GOOGLE DRIVE
+            if (url.includes("drive.google.com")) {
+                const match = url.match(/\/d\/(.*?)\//);
+                if (match) {
+                    return {
+                        type: "audio",
+                        src: `https://drive.google.com/uc?export=download&id=${match[1]}`
+                    };
+                }
+            }
+
+            // MEGA EMBED
+            if (url.includes("mega.nz/embed")) {
+                return {
+                    type: "audio",
+                    src: url
+                };
+            }
+
+			// PCLOUD
+			if (url.includes("pcloud")) {
+			    return {
+			        type: "audio",
+			        src: url
+			    };
+			}
+
+            // CLOUDINARY
+            if (url.includes("cloudinary.com")) {
+                let optimizedURL = url.replace(
+                    "/upload/",
+                    "/upload/q_auto,f_auto,vc_auto/"
+                );
+                return {
+                    type: "audio",
+                    src: optimizedURL
+                };
+            }
+
+            return null;
+		}
+
+		/* ⏱ PROGRESS (solo MP3) */
+		function setupAudioEvents(audio) {
+		    let lastProgress = 0;
+
+		    function updateProgress() {
+		        if (audio && audio.duration && !isNaN(audio.duration)) {
+		            let percent = (audio.currentTime / audio.duration) * 100;
+
+		            if (percent >= lastProgress) {
+		                progress.value = percent;
+		                lastProgress = percent;
+		            }
+		        }
+
+		        requestAnimationFrame(updateProgress);
+		    }
+
+		    requestAnimationFrame(updateProgress);
+		}
+
+		/* ESC */
+		document.addEventListener("keydown", (e) => {
+		    if (e.key === "Escape") {
+		        closeBtn.onclick();
+		    }
+		});
+
+		// Music Player Application
+		class MusicPlayer {
+		    constructor() {
+		        this.audioPlayer = document.getElementById('audioPlayer');
+		        this.playBtn = document.getElementById('playBtn');
+		        this.prevBtn = document.getElementById('prevBtn');
+		        this.nextBtn = document.getElementById('nextBtn');
+		        this.shuffleBtn = document.getElementById('shuffleBtn');
+		        this.repeatBtn = document.getElementById('repeatBtn');
+		        this.progressSlider = document.getElementById('progressSlider');
+		        this.progressTrack = document.getElementById('progressTrack');
+		        this.volumeSlider = document.getElementById('volumeSlider');
+		        this.volumeBtn = document.getElementById('volumeBtn');
+		        this.volumeValue = document.getElementById('volumeValue');
+		        this.currentTimeEl = document.getElementById('currentTime');
+		        this.totalTimeEl = document.getElementById('totalTime');
+		        this.songTitle = document.getElementById('songTitle');
+		        this.artistName = document.getElementById('artistName');
+		        this.albumArt = document.getElementById('albumArt');
+		        this.vinylRecord = document.getElementById('vinylRecord');
+		        this.playlistContainer = document.getElementById('playlistContainer');
+		        this.fileInput = document.getElementById('fileInput');
+		        this.addFileBtn = document.getElementById('addFileBtn');
+		        this.clearPlaylistBtn = document.getElementById('clearPlaylistBtn');
+		        this.themeToggle = document.getElementById('themeToggle');
+		        this.menuToggle = document.getElementById('menuToggle');
+		        this.playlistSection = document.getElementById('playlistSection');
+
+		        this.folderInput = document.getElementById('folderInput');
+		        this.addFolderBtn = document.getElementById('addFolderBtn');
+
+		        // Player state
+		        this.playlist = [];
+		        this.currentSongIndex = 0;
+		        this.isPlaying = false;
+		        this.isShuffle = false;
+		        this.repeatMode = 'none'; // 'none', 'one', 'all'
+		        this.currentVolume = 0.7;
+
+		        // Initialize
+		        this.init();
+		    }
+
+		    init() {
+			    this.setupEventListeners();
+
+			    // 🔥 LIMPIAR TODO SIEMPRE
+			    this.playlist = [];
+			    localStorage.removeItem('playlist');
+
+			    this.loadSavedTheme();
+			    this.updateVolumeDisplay();
+			}
+
+		    setupEventListeners() {
+		        // Playback controls
+		        this.playBtn.addEventListener('click', () => this.togglePlay());
+		        this.prevBtn.addEventListener('click', () => this.playPrevious());
+		        this.nextBtn.addEventListener('click', () => this.playNext());
+		        this.shuffleBtn.addEventListener('click', () => this.toggleShuffle());
+		        this.repeatBtn.addEventListener('click', () => this.toggleRepeat());
+
+		        // Progress controls
+		        this.progressSlider.addEventListener('input', (e) => this.seekTo(e.target.value));
+		        this.audioPlayer.addEventListener('timeupdate', () => this.updateProgress());
+		        this.audioPlayer.addEventListener('loadedmetadata', () => this.updateDuration());
+		        this.audioPlayer.addEventListener('ended', () => this.handleSongEnd());
+
+		        // Volume controls
+		        this.volumeSlider.addEventListener('input', (e) => this.updateVolume(e.target.value));
+		        this.volumeBtn.addEventListener('click', () => this.toggleMute());
+
+		        // File controls
+		        this.addFileBtn.addEventListener('click', () => this.fileInput.click());
+		        this.fileInput.addEventListener('change', (e) => this.handleFileUpload(e));
+		        this.clearPlaylistBtn.addEventListener('click', () => this.clearPlaylist());
+
+		        // Theme controls
+		        this.themeToggle.addEventListener('click', () => this.toggleTheme());
+		        this.menuToggle.addEventListener('click', () => this.togglePlaylist());
+
+		        // Keyboard shortcuts
+		        document.addEventListener('keydown', (e) => this.handleKeyboard(e));
+
+		        // Folder upload
+				this.addFolderBtn.addEventListener('click', () => this.folderInput.click());
+				this.folderInput.addEventListener('change', (e) => this.handleFolderUpload(e));
+		    }
+
+		    async handleFolderUpload(event) {
+			    const files = Array.from(event.target.files)
+			        .filter(file => file.type.startsWith('audio/'));
+
+			    if (!files.length) {
+			        this.showToast("No hay archivos de audio en la carpeta");
+			        return;
+			    }
+
+			    for (const file of files) {
+			        await this.addSongToPlaylist(file);
+			    }
+
+			    this.renderPlaylist();
+			    this.savePlaylist();
+			    this.showToast(`${files.length} canción(es) cargada(s) desde carpeta`);
+			}
+
+		    togglePlay() {
+		        if (this.playlist.length === 0) {
+		            this.showToast('No hay canciones en la lista');
+		            return;
+		        }
+
+		        if (this.isPlaying) {
+		            this.pause();
+		        } else {
+		        	this.pause();
+		            this.play();
+		        }
+		    }
+
+		    play() {
+		        const song = this.playlist[this.currentSongIndex];
+		        if (!song) return;
+
+		        this.audioPlayer.src = song.url;
+		        this.audioPlayer.play();
+		        this.isPlaying = true;
+		        this.updatePlayButton();
+		        this.updateNowPlaying();
+		        this.vinylRecord.classList.add('playing');
+		        this.highlightCurrentSong();
+		    }
+
+		    pause() {
+		        this.audioPlayer.pause();
+		        this.isPlaying = false;
+		        this.updatePlayButton();
+		        this.vinylRecord.classList.remove('playing');
+		    }
+
+		    playPrevious() {
+		    	
+		        if (this.playlist.length === 0) return;
+
+		        if (this.isShuffle) {
+		            this.currentSongIndex = Math.floor(Math.random() * this.playlist.length);
+		        } else {
+		            this.currentSongIndex = (this.currentSongIndex - 1 + this.playlist.length) % this.playlist.length;
+		        }
+
+		        this.pause();
+		        this.play();
+		    }
+
+		    playNext() {
+		        if (this.playlist.length === 0) return;
+
+		        if (this.isShuffle) {
+		            this.currentSongIndex = Math.floor(Math.random() * this.playlist.length);
+		        } else {
+		            this.currentSongIndex = (this.currentSongIndex + 1) % this.playlist.length;
+		        }
+
+		        this.pause();
+		        this.play();
+		    }
+
+		    toggleShuffle() {
+		        this.isShuffle = !this.isShuffle;
+		        this.shuffleBtn.classList.toggle('active', this.isShuffle);
+		        this.showToast(this.isShuffle ? 'Aleatorio activado' : 'Aleatorio desactivado');
+		    }
+
+		    toggleRepeat() {
+		        const modes = ['none', 'one', 'all'];
+		        const currentIndex = modes.indexOf(this.repeatMode);
+		        this.repeatMode = modes[(currentIndex + 1) % modes.length];
+
+		        this.repeatBtn.classList.toggle('active', this.repeatMode !== 'none');
+
+		        const icons = {
+		            'none': 'fa-redo',
+		            'one': 'fa-redo-alt',
+		            'all': 'fa-redo'
+		        };
+
+		        this.repeatBtn.innerHTML = `<i class="fas ${icons[this.repeatMode]}"></i>`;
+
+		        const messages = {
+		            'none': 'Repetición desactivada',
+		            'one': 'Repetir canción',
+		            'all': 'Repetir lista'
+		        };
+
+		        this.showToast(messages[this.repeatMode]);
+		    }
+
+		    seekTo(value) {
+		        const seekTime = (value / 100) * this.audioPlayer.duration;
+		        this.audioPlayer.currentTime = seekTime;
+		    }
+
+		    updateProgress() {
+		        const progress = (this.audioPlayer.currentTime / this.audioPlayer.duration) * 100;
+		        this.progressSlider.value = progress || 0;
+		        this.progressTrack.style.width = `${progress}%`;
+		        this.currentTimeEl.textContent = this.formatTime(this.audioPlayer.currentTime);
+		    }
+
+		    updateDuration() {
+		        this.totalTimeEl.textContent = this.formatTime(this.audioPlayer.duration);
+		    }
+
+		    updateVolume(value) {
+		        this.currentVolume = value / 100;
+		        this.audioPlayer.volume = this.currentVolume;
+		        this.volumeValue.textContent = `${value}%`;
+		        this.updateVolumeIcon();
+		    }
+
+		    updateVolumeDisplay() {
+		        this.volumeSlider.value = this.currentVolume * 100;
+		        this.volumeValue.textContent = `${Math.round(this.currentVolume * 100)}%`;
+		        this.updateVolumeIcon();
+		    }
+
+		    updateVolumeIcon() {
+		        const icon = this.volumeBtn.querySelector('i');
+		        const volume = this.currentVolume * 100;
+
+		        if (volume === 0) {
+		            icon.className = 'fas fa-volume-mute';
+		        } else if (volume < 33) {
+		            icon.className = 'fas fa-volume-off';
+		        } else if (volume < 66) {
+		            icon.className = 'fas fa-volume-down';
+		        } else {
+		            icon.className = 'fas fa-volume-up';
+		        }
+		    }
+
+		    toggleMute() {
+		        if (this.currentVolume > 0) {
+		            this.previousVolume = this.currentVolume;
+		            this.currentVolume = 0;
+		        } else {
+		            this.currentVolume = this.previousVolume || 0.7;
+		        }
+
+		        this.updateVolumeDisplay();
+		    }
+
+		    handleSongEnd() {
+		        if (this.repeatMode === 'one') {
+		        	this.pause();
+		            this.play();
+		        } else if (this.repeatMode === 'all' || this.currentSongIndex < this.playlist.length - 1) {
+		            this.playNext();
+		        } else {
+		            this.pause();
+		            this.currentSongIndex = 0;
+		        }
+		    }
+
+		    async handleFileUpload(event) {
+		        const files = Array.from(event.target.files)
+		            .filter(file => file.type.startsWith('audio/'));
+
+		        for (const file of files) {
+		            await this.addSongToPlaylist(file);
+		        }
+
+		        this.renderPlaylist();
+		        this.savePlaylist();
+		        this.showToast(`${files.length} canción(es) agregada(s)`);
+		    }
+
+		    async addSongToPlaylist(file) {
+		        const url = URL.createObjectURL(file);
+
+		        const song = {
+		            id: Date.now() + Math.random(),
+		            title: file.name.replace(/\.[^/.]+$/, ''), // Nombre del archivo sin extensión
+		            artist: file.name.replace(/\.[^/.]+$/, ''), // 'Desconocido', // No leemos artista
+		            url: url,
+		            duration: 0, // Se actualizará cuando se cargue el audio
+		            cover: null // No leemos portada
+		        };
+
+		        this.playlist.push(song);
+		        this.renderPlaylist();
+
+		        // Cargar duración del audio
+		        const audio = new Audio(url);
+		        audio.addEventListener('loadedmetadata', () => {
+		            song.duration = audio.duration;
+		            this.renderPlaylist();
+		        });
+		    }
+
+		    renderPlaylist() {
+		        this.playlistContainer.innerHTML = '';
+
+		        this.playlist.forEach((song, index) => {
+		            const item = document.createElement('div');
+		            item.className = 'playlist-item';
+		            item.dataset.index = index;
+
+		            if (index === this.currentSongIndex) {
+		                item.classList.add('active');
+		            }
+
+		            item.innerHTML = `
+		                <div class="playlist-item-info">
+		                    <div class="playlist-item-title">${song.title}</div>
+		                    <div class="playlist-item-artist">${song.artist}</div>
+		                </div>
+		                <span class="playlist-item-duration">${this.formatTime(song.duration)}</span>
+		                <button class="playlist-item-remove" data-id="${song.id}">
+		                    <i class="fas fa-times"></i>
+		                </button>
+		            `;
+
+		            item.addEventListener('click', (e) => {
+		                if (!e.target.closest('.playlist-item-remove')) {
+		                    this.playSong(index);
+		                }
+		            });
+
+		            const removeBtn = item.querySelector('.playlist-item-remove');
+		            removeBtn.addEventListener('click', (e) => {
+		                e.stopPropagation();
+		                this.removeSong(song.id);
+		            });
+
+		            this.playlistContainer.appendChild(item);
+		        });
+		    }
+
+		    playSong(index) {
+		        this.currentSongIndex = index;
+		        this.pause();
+		        this.play();
+		    }
+
+		    removeSong(id) {
+		        const index = this.playlist.findIndex(song => song.id === id);
+		        if (index !== -1) {
+		            const wasCurrentSong = index === this.currentSongIndex;
+
+		            this.playlist.splice(index, 1);
+
+		            if (wasCurrentSong) {
+		                if (this.playlist.length > 0) {
+		                    if (this.currentSongIndex >= this.playlist.length) {
+		                        this.currentSongIndex = this.playlist.length - 1;
+		                    }
+		                    this.pause();
+		                    this.play();
+		                } else {
+		                    this.pause();
+		                    this.resetPlayer();
+		                }
+		            } else if (index < this.currentSongIndex) {
+		                this.currentSongIndex--;
+		            }
+
+		            this.renderPlaylist();
+		            this.savePlaylist();
+		            this.showToast('Canción eliminada');
+		        }
+		    }
+
+		    clearPlaylist() {
+		        if (this.playlist.length === 0) {
+		            this.showToast('La lista ya está vacía');
+		            return;
+		        }
+
+		        if (confirm('¿Estás seguro de que quieres limpiar toda la lista de reproducción?')) {
+		            this.playlist = [];
+		            this.currentSongIndex = 0;
+		            this.pause();
+		            this.resetPlayer();
+		            this.renderPlaylist();
+		            this.savePlaylist();
+		            this.showToast('Lista de reproducción limpiada');
+		        }
+		    }
+
+		    updatePlayButton() {
+		        const icon = this.playBtn.querySelector('i');
+		        if (this.isPlaying) {
+		            icon.className = 'fas fa-pause';
+		        } else {
+		            icon.className = 'fas fa-play';
+		        }
+		    }
+
+		    updateNowPlaying() {
+		        const song = this.playlist[this.currentSongIndex];
+		        if (!song) return;
+
+		        this.songTitle.textContent = song.title || "Canción desconocida";
+		        this.artistName.textContent = song.artist || "Artista desconocido";
+
+		        if (song.cover) {
+		            let coverImg = this.albumArt.querySelector("img");
+		            if (!coverImg) {
+		                coverImg = document.createElement("img");
+		                coverImg.style.width = "100%";
+		                coverImg.style.height = "100%";
+		                coverImg.style.objectFit = "cover";
+		                coverImg.style.borderRadius = "12px";
+		                this.albumArt.appendChild(coverImg);
+		            }
+		            coverImg.src = song.cover;
+		            this.vinylRecord.style.opacity = "0";
+		        } else {
+		            this.vinylRecord.style.opacity = "0.9";
+		            this.vinylRecord.classList.add('playing');
+
+		            // 🎨 CAMBIA EL COLOR DEL VINILO POR TRACK
+		            const colors = [
+		                '#667eea', '#f093fb', '#4facfe', '#43e97b', '#f5576c', '#00f2fe', '#38f9d7'
+		            ];
+		            const color = colors[this.currentSongIndex % colors.length];
+
+		            this.vinylRecord.style.background = `
+		                radial-gradient(circle at center, ${color} 35%, #000 36%, #000 40%, ${color} 41%),
+		                repeating-radial-gradient(circle, #222 0px, #111 2px, #111 4px)
+		            `;
+
+		            const albumPlaceholder = this.albumArt.querySelector('.album-placeholder');
+		            if (albumPlaceholder) {
+		                albumPlaceholder.style.background = `linear-gradient(135deg, ${color}, ${color}80)`;
+		            }
+		        }
+		    }
+
+		    highlightCurrentSong() {
+		        const items = this.playlistContainer.querySelectorAll('.playlist-item');
+		        items.forEach((item, index) => {
+		            item.classList.toggle('active', index === this.currentSongIndex);
+		        });
+
+		        // Scroll to current song
+		        const currentItem = this.playlistContainer.querySelector('.playlist-item.active');
+		        if (currentItem) {
+		            currentItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+		        }
+		    }
+
+		    resetPlayer() {
+		        this.songTitle.textContent = 'Selecciona una canción';
+		        this.artistName.textContent = 'Artista desconocido';
+		        this.currentTimeEl.textContent = '0:00';
+		        this.totalTimeEl.textContent = '0:00';
+		        this.progressSlider.value = 0;
+		        this.progressTrack.style.width = '0%';
+
+		        const albumPlaceholder = this.albumArt.querySelector('.album-placeholder');
+		        if (albumPlaceholder) {
+		            albumPlaceholder.style.background = 'linear-gradient(135deg, var(--surface-light), var(--surface))';
+		            albumPlaceholder.innerHTML = '<i class="fas fa-compact-disc"></i>';
+		        }
+		    }
+
+		    formatTime(seconds) {
+		        if (isNaN(seconds) || seconds === 0) return '0:00';
+
+		        const minutes = Math.floor(seconds / 60);
+		        const remainingSeconds = Math.floor(seconds % 60);
+		        return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+		    }
+
+		    toggleTheme() {
+		        const currentTheme = document.documentElement.getAttribute('data-theme');
+		        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+
+		        document.documentElement.setAttribute('data-theme', newTheme);
+		        localStorage.setItem('theme', newTheme);
+
+		        const icon = this.themeToggle.querySelector('i');
+		        icon.className = newTheme === 'light' ? 'fas fa-sun' : 'fas fa-moon';
+		    }
+
+		    loadSavedTheme() {
+		        const savedTheme = localStorage.getItem('theme') || 'dark';
+		        document.documentElement.setAttribute('data-theme', savedTheme);
+
+		        const icon = this.themeToggle.querySelector('i');
+		        icon.className = savedTheme === 'light' ? 'fas fa-sun' : 'fas fa-moon';
+		    }
+
+		    togglePlaylist() {
+		        this.playlistSection.classList.toggle('hidden');
+
+		        const icon = this.menuToggle.querySelector('i');
+		        if (this.playlistSection.classList.contains('hidden')) {
+		            icon.className = 'fas fa-bars';
+		        } else {
+		            icon.className = 'fas fa-times';
+		        }
+		    }
+
+		    handleKeyboard(event) {
+		        // Don't handle keyboard events when user is typing in inputs
+		        if (event.target.tagName === 'INPUT') return;
+
+		        switch(event.code) {
+		            case 'Space':
+		                event.preventDefault();
+		                this.togglePlay();
+		                break;
+		            case 'ArrowLeft':
+		                event.preventDefault();
+		                this.playPrevious();
+		                break;
+		            case 'ArrowRight':
+		                event.preventDefault();
+		                this.playNext();
+		                break;
+		            case 'ArrowUp':
+		                event.preventDefault();
+		                this.currentVolume = Math.min(1, this.currentVolume + 0.1);
+		                this.updateVolumeDisplay();
+		                break;
+		            case 'ArrowDown':
+		                event.preventDefault();
+		                this.currentVolume = Math.max(0, this.currentVolume - 0.1);
+		                this.updateVolumeDisplay();
+		                break;
+		            case 'KeyM':
+		                event.preventDefault();
+		                this.toggleMute();
+		                break;
+		            case 'KeyS':
+		                event.preventDefault();
+		                this.toggleShuffle();
+		                break;
+		            case 'KeyR':
+		                event.preventDefault();
+		                this.toggleRepeat();
+		                break;
+		            case 'KeyL':
+		                event.preventDefault();
+		                this.togglePlaylist();
+		                break;
+		        }
+		    }
+
+		    showToast(message) {
+		        const toast = document.getElementById('toast');
+		        const toastMessage = toast.querySelector('.toast-message');
+
+		        toastMessage.textContent = message;
+		        toast.classList.add('show');
+
+		        setTimeout(() => {
+		            toast.classList.remove('show');
+		        }, 3000);
+		    }
+
+		    savePlaylist() {
+		        // Save only non-Blob URLs (actual file uploads won't persist across sessions)
+		        const playlistToSave = this.playlist.filter(song => !song.url.startsWith('blob:'));
+		        localStorage.setItem('playlist', JSON.stringify(playlistToSave));
+		    }
+
+		    loadSavedPlaylist() {
+		        const savedPlaylist = localStorage.getItem('playlist');
+		        if (savedPlaylist) {
+		            try {
+		                this.playlist = JSON.parse(savedPlaylist);
+		                this.renderPlaylist();
+		            } catch (error) {
+		                console.error('Error loading playlist:', error);
+		                this.playlist = [];
+		            }
+		        }
+		    }
+
+		    // Public methods for external control
+		    getPlaylist() {
+		        return [...this.playlist];
+		    }
+
+		    getCurrentSong() {
+		        return this.playlist[this.currentSongIndex] || null;
+		    }
+
+		    setVolume(volume) {
+		        this.currentVolume = Math.max(0, Math.min(1, volume));
+		        this.updateVolumeDisplay();
+		    }
+
+		    seek(percentage) {
+		        this.seekTo(percentage);
+		    }
+
+			addExternalSong(item) {
+
+			    const embed = getEmbedURL(item.audio);
+
+				if (!embed) return;
+
+				const song = {
+				    id: Date.now() + Math.random(),
+				    title: item.title,
+				    artist: "Web",
+				    url: embed.src,
+				    duration: 0,
+				    cover: item.image
+				};
+
+			    this.playlist.push(song);
+			    this.renderPlaylist();
+			}
+		}
+
+		// Initialize the music player when DOM is loaded
+		document.addEventListener('DOMContentLoaded', () => {
+		    const musicPlayer = new MusicPlayer();
+		    window.musicPlayer = musicPlayer;
+
+		    // 🔥 CARGA LIMPIA
+		    data.forEach(song => {
+		        musicPlayer.addExternalSong(song);
+		    });
+		});
+
+		// Drag and drop functionality
+		document.addEventListener('DOMContentLoaded', () => {
+
+		    const musicPlayer = window.musicPlayer;
+		    if (!musicPlayer) return;
+
+		    const dropZone = document.body;
+
+		    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(event => {
+		        dropZone.addEventListener(event, e => {
+		            e.preventDefault();
+		            e.stopPropagation();
+		        });
+		    });
+
+		    dropZone.addEventListener('drop', async (e) => {
+		        const files = Array.from(e.dataTransfer.files)
+		            .filter(f => f.type.startsWith('audio/'));
+
+		        if (!files.length) {
+		            musicPlayer.showToast("No audio");
+		            return;
+		        }
+
+		        for (const file of files) {
+		            await musicPlayer.addSongToPlaylist(file);
+		        }
+
+		        musicPlayer.renderPlaylist();
+		        musicPlayer.savePlaylist();
+		    });
+
+		});
+
+		function addByURL() {
+		    const url = prompt("Pegar URL del MP3");
+		    if (!url) return;
+
+		    const exists = window.musicPlayer.playlist.some(song => song.url === url);
+		    if (exists) {
+		        window.musicPlayer.showToast("Ya existe esa canción");
+		        return;
+		    }
+
+		    window.musicPlayer.addExternalSong({
+		        title: "Audio Web",
+		        image: null,
+		        audio: url
+		    });
+		}
+
+	</script>	
+</body>
+</html>
